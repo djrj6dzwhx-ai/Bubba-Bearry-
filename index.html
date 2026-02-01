@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Surprise 💌</title>
+<style>
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #000;
+    font-family: 'Arial', sans-serif;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 50px;
+    color: white;
+    font-weight: bold;
+    font-size: 2em;
+  }
+
+  .button {
+    padding: 15px 30px;
+    font-size: 20px;
+    margin: 10px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  #yesBtn {
+    background-color: #ff3399;
+    color: white;
+    font-weight: bold;
+  }
+
+  #noBtn {
+    background-color: #999;
+    color: white;
+    position: absolute;
+    font-weight: bold;
+  }
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+</style>
+</head>
+<body>
+<h1>Bubba Berry, may you please be my Valentine 💌</h1>
+<button id="yesBtn" class="button">Yes</button>
+<button id="noBtn" class="button">No</button>
+
+<canvas id="fireworks"></canvas>
+<canvas id="hearts"></canvas>
+
+<script>
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const heartsCanvas = document.getElementById('hearts');
+const heartsCtx = heartsCanvas.getContext('2d');
+heartsCanvas.width = window.innerWidth;
+heartsCanvas.height = window.innerHeight;
+
+// "No" button moves randomly
+noBtn.addEventListener('mouseover', () => {
+  const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+  const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+  noBtn.style.left = x + 'px';
+  noBtn.style.top = y + 'px';
+});
+
+// Fireworks code
+let fireworksArray = [];
+
+function random(min, max) { return Math.random() * (max - min) + min; }
+
+class Firework {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.particles = [];
+    this.color = color;
+    for (let i = 0; i < 30; i++) {
+      this.particles.push({
+        x: this.x,
+        y: this.y,
+        dx: random(-5, 5),
+        dy: random(-5, 5),
+        alpha: 1
+      });
+    }
+  }
+  update() {
+    this.particles.forEach(p => {
+      p.x += p.dx;
+      p.y += p.dy;
+      p.alpha -= 0.02;
+    });
+    this.particles = this.particles.filter(p => p.alpha > 0);
+  }
+  draw() {
+    this.particles.forEach(p => {
+      ctx.fillStyle = `rgba(${this.color}, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3, 0, Math.PI*2);
+      ctx.fill();
+    });
+  }
+}
+
+function animateFireworks() {
+  ctx.fillStyle = 'rgba(0,0,0,0.1)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  fireworksArray.forEach(fw => {
+    fw.update();
+    fw.draw();
+  });
+  fireworksArray = fireworksArray.filter(fw => fw.particles.length > 0);
+  requestAnimationFrame(animateFireworks);
+}
+
+animateFireworks();
+
+// Floating hearts
+let heartsArray = [];
+class Heart {
+  constructor() {
+    this.x = Math.random() * window.innerWidth;
+    this.y = Math.random() * window.innerHeight;
+    this.size = random(10, 30);
+    this.speed = random(0.5, 2);
+  }
+  update() {
+    this.y -= this.speed;
+    if (this.y < -this.size) {
+      this.y = window.innerHeight + this.size;
+      this.x = Math.random() * window.innerWidth;
+    }
+  }
+  draw() {
+    heartsCtx.fillStyle = 'pink';
+    heartsCtx.beginPath();
+    heartsCtx.moveTo(this.x, this.y);
+    heartsCtx.arc(this.x, this.y, this.size / 2, 0, Math.PI * 2);
+    heartsCtx.fill();
+  }
+}
+
+for (let i = 0; i < 20; i++) heartsArray.push(new Heart());
+
+function animateHearts() {
+  heartsCtx.clearRect(0,0,heartsCanvas.width, heartsCanvas.height);
+  heartsArray.forEach(h => {
+    h.update();
+    h.draw();
+  });
+  requestAnimationFrame(animateHearts);
+}
+animateHearts();
+
+// On clicking yes
+yesBtn.addEventListener('click', () => {
+  yesBtn.style.display = 'none';
+  noBtn.style.display = 'none';
+  for (let i = 0; i < 15; i++) {
+    fireworksArray.push(new Firework(random(0, canvas.width), random(0, canvas.height), `${Math.floor(random(0,255))}, ${Math.floor(random(0,255))}, ${Math.floor(random(0,255))}`));
+  }
+});
+</script>
+</body>
+</html>
